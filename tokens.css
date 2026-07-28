@@ -1,0 +1,137 @@
+/* Hallmark · tokens.css — Mitra Telur Jogja
+ * theme: studied-DNA (source: url https://broilerx.com, diekstraksi 2026-07-27)
+ * macrostructure: Split Studio · genre: modern-minimal · tone: utilitarian
+ *
+ * CATATAN PEMAKAIAN
+ * Sumber kebenaran token proyek ini adalah `tailwind.config.ts` (Tailwind v3
+ * + Next.js). File ini adalah CERMIN PORTABEL dari token tersebut — dipakai
+ * untuk memindahkan sistem desain ke proyek lain, bukan sebagai dependensi
+ * build. Ia sengaja TIDAK di-@import dari app/globals.css supaya build tidak
+ * bergantung padanya. Kalau nilai di sini diubah, ubah juga di
+ * tailwind.config.ts agar keduanya tidak melenceng.
+ *
+ * Nilai hex bersifat otoritatif (disalin dari CSS sumber). Nilai oklch adalah
+ * konversi turunan, dicantumkan untuk portabilitas ke pipeline OKLCH.
+ */
+
+:root {
+  /* ── Aksen ───────────────────────────────────────────────────────────
+     Kuning brand. WAJIB selalu dipasangkan dengan teks gelap (--color-ink).
+     Kuning di atas putih TIDAK PERNAH dipakai untuk teks kecil — rasio
+     kontrasnya gagal. Aman sebagai latar, border, dan mark. */
+  --color-accent: #f5be01; /* oklch(82% 0.16 95) */
+  --color-accent-hover: #f7cb33; /* oklch(85% 0.14 94) */
+  --color-accent-deep: #c49801; /* oklch(69% 0.13 92) — teks/ikon di atas tint */
+
+  /* Ramp tint amber — permukaan lembut & state. Diekstraksi dari sumber;
+     sebelumnya diimprovisasi lewat opacity (bg-accent/15). */
+  --color-accent-50: #fffcf5;
+  --color-accent-100: #fffaec;
+  --color-accent-200: #fef8e2;
+  --color-accent-300: #ffe489;
+  --color-accent-400: #ffdb5f;
+  --color-accent-500: #ffdf72;
+
+  /* ── Kertas ─────────────────────────────────────────────────────────── */
+  --color-paper: #ffffff; /* oklch(100% 0 0) */
+  --color-paper-2: #f9fafb; /* Untitled UI Gray 50 */
+  --color-paper-3: #f2f4f7; /* Untitled UI Gray 100 */
+
+  /* ── Tinta (ramp Untitled UI) ────────────────────────────────────────
+     Kontras di atas --color-paper: ink 17.4:1 · mid 7.3:1 · muted 4.7:1 */
+  --color-ink: #101828; /* oklch(21% 0.03 265) */
+  --color-ink-mid: #475467; /* oklch(43% 0.04 258) */
+  --color-ink-muted: #667085; /* oklch(53% 0.04 257) */
+  --color-ink-faint: #d0d5dd; /* border & rule */
+
+  /* ── Permukaan gelap ─────────────────────────────────────────────────
+     Dipakai untuk panel solusi, blok proof, dan footer. */
+  --color-surface-dark: #12141d; /* oklch(19% 0.02 270) */
+  --color-surface-darker: #0f172a;
+
+  --color-danger: #dc2626;
+  --color-focus: #101828;
+
+  /* ── Tipografi ───────────────────────────────────────────────────────
+     Satu keluarga (Inter), dibedakan lewat bobot — bukan lewat pasangan
+     dua typeface. Ini mengikuti sumber: display dan body adalah face yang
+     sama. Bobot 900 dicadangkan untuk h1 dan judul section saja. */
+  --font-display: Inter, system-ui, sans-serif;
+  --font-sans: Inter, system-ui, sans-serif;
+
+  --weight-body: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  --weight-black: 900;
+
+  /* Skala tipe — plafon 48px. Sumbernya menahan diri di sini; tidak ada
+     display type raksasa meski subjeknya agraris. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-display-s: 2.5rem; /* judul section desktop */
+  --text-display: 3rem; /* h1 hero — plafon */
+
+  --tracking-display: -0.02em;
+  --tracking-label: 0.14em;
+  --leading-display: 1.05;
+
+  /* ── Spasi (skala 4pt) ───────────────────────────────────────────────
+     Ritme vertikal section: 80px mobile / 112px desktop. Jauh lebih lega
+     dari sumbernya (32–40px) — deviasi yang disengaja. */
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 5rem; /* py section mobile */
+  --space-3xl: 7rem; /* py section desktop */
+  --gutter-split: 5rem; /* jarak antar separuh diptych */
+
+  --max-container: 1200px;
+  --measure: 45ch;
+
+  /* ── Radius ──────────────────────────────────────────────────────────── */
+  --radius-brand: 8px; /* tombol & input */
+  --radius-brand-lg: 16px;
+  --radius-card: 24px; /* kartu & panel */
+  --radius-pill: 9999px;
+
+  /* ── Rule ────────────────────────────────────────────────────────────── */
+  --rule-hairline: 1px solid rgb(16 24 40 / 0.1);
+  --rule-hairline-invert: 1px solid rgb(255 255 255 / 0.15);
+
+  /* ── Bayangan — netral, tidak pernah berwarna ────────────────────────── */
+  --shadow-brand: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-brand-hover: 0 4px 12px rgb(16 24 40 / 0.1);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-card-hover: 0 4px 6px -2px rgb(16 24 40 / 0.05),
+    0 12px 24px -4px rgb(16 24 40 / 0.1);
+
+  /* ── Gerak ───────────────────────────────────────────────────────────
+     Sumbernya tidak punya motion library dan tanpa scroll-reveal. Reveal
+     di bawah ini adalah penambahan lokal, bukan warisan DNA. */
+  --dur-fast: 200ms;
+  --dur-base: 400ms;
+  --dur-reveal: 700ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --reveal-offset: 24px;
+  --reveal-stagger: 120ms; /* jeda antar separuh diptych */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-base: 0ms;
+    --dur-reveal: 0ms;
+    --reveal-offset: 0px;
+    --reveal-stagger: 0ms;
+  }
+}

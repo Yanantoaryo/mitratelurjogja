@@ -3,9 +3,14 @@ import Container from "@/components/Container";
 import Reveal from "@/components/Reveal";
 import { ADDRESS, PHONES } from "@/lib/site";
 
+/*
+  Label cukup nomornya saja. Awalan "WA 1 — " / "WA 2 — " membuat teks tombol
+  pecah jadi dua baris di layar 320–375px, sementara nomornya sendiri sudah
+  membedakan keduanya.
+*/
 const WA_BUTTONS = [
-  { label: "WA 1 — +62 857-0227-5769", phone: PHONES[0] },
-  { label: "WA 2 — +62 858-4814-8108", phone: PHONES[1] },
+  { label: "+62 857-0227-5769", phone: PHONES[0] },
+  { label: "+62 858-4814-8108", phone: PHONES[1] },
 ];
 
 export default function FinalCta() {
@@ -21,16 +26,16 @@ export default function FinalCta() {
             terbaik. Gratis ongkir · Garansi kerusakan · Stok selalu tersedia.
           </p>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             {WA_BUTTONS.map(({ label, phone }) => (
               <a
                 key={phone}
                 href={`https://wa.me/${phone}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-dark"
+                className="btn btn-dark w-full justify-center whitespace-nowrap sm:w-auto"
               >
-                <MessageCircle size={16} /> {label}
+                <MessageCircle size={16} aria-hidden /> {label}
               </a>
             ))}
           </div>

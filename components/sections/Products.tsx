@@ -4,39 +4,48 @@ import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
 import type { Product } from "@/sanity/lib/types";
 
+/**
+ * Diptych: pernyataan + jalan keluar ke katalog di kiri, kartu produk
+ * ditumpuk satu kolom di kanan. Satu kolom dipilih agar rasio 4:3 pada
+ * gambar produk tetap terbaca — dua kolom di dalam separuh layar membuat
+ * kartu terlalu sempit.
+ */
 export default function Products({ items }: { items: Product[] }) {
   return (
     <section id="produk" className="section bg-cream-2">
       <Container>
-        <Reveal>
-          <p className="section-label">Produk Kami</p>
-          <h2 className="section-title">Pilihan Telur Berkualitas Tinggi</h2>
-          <p className="mt-3 max-w-xl text-ink-mid">
-            Harga lebih murah mulai 1 peti (15 kg). Penawaran spesial untuk
-            B2B.
-          </p>
-        </Reveal>
-
-        {items.length === 0 ? (
-          <p className="mt-10 rounded-brand border border-dashed border-ink/20 px-6 py-10 text-center text-sm text-ink-muted">
-            Produk belum tersedia. Tambahkan lewat Studio.
-          </p>
-        ) : (
-          <>
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              {items.map((product, i) => (
-                <Reveal key={product._id} delay={(i % 2) * 100} className="flex">
-                  <ProductCard product={product} />
-                </Reveal>
-              ))}
-            </div>
-            <Reveal className="mt-8">
-              <Link href="/produk" className="btn btn-secondary">
-                Lihat Semua Produk
+        <div className="split">
+          <Reveal className="split-copy">
+            <h2 className="section-title">Pilihan telur berkualitas tinggi</h2>
+            <p className="mt-4 text-ink-mid">
+              Telur ayam komersial dan telur omega. Harga lebih murah mulai
+              satu peti (15&nbsp;kg), dengan penawaran terpisah untuk
+              pembelian B2B.
+            </p>
+            {items.length > 0 && (
+              <Link href="/produk" className="btn-chip mt-8">
+                Lihat semua produk
               </Link>
+            )}
+          </Reveal>
+
+          {items.length === 0 ? (
+            <Reveal
+              delay={120}
+              className="rounded-card border border-dashed border-ink/20 px-6 py-12 text-center text-sm text-ink-muted"
+            >
+              Produk belum tersedia. Tambahkan lewat Studio.
             </Reveal>
-          </>
-        )}
+          ) : (
+            <Reveal as="ul" delay={120} className="grid gap-6">
+              {items.map((product) => (
+                <li key={product._id} className="flex">
+                  <ProductCard product={product} />
+                </li>
+              ))}
+            </Reveal>
+          )}
+        </div>
       </Container>
     </section>
   );

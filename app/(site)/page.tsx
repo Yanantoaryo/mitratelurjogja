@@ -48,6 +48,24 @@ export default async function HomePage() {
       <JsonLd data={localBusinessSchema(settings)} />
       {faqs.length > 0 && <JsonLd data={faqPageSchema(faqs)} />}
 
+      {/*
+        Macrostructure: Split Studio, dengan satu pengecualian di pembuka.
+
+        Hero SENGAJA bukan diptych: ia full-bleed — montase farm mengisi
+        seluruh lebar di balik navbar mengambang, judul rata tengah. Ritme
+        diptych baru dimulai di Problem.
+
+        Mulai dari sana, setiap blok utama adalah diptych dan ARAHNYA
+        berselang-seling turun halaman — itulah yang membedakan halaman ini
+        dari tumpukan section berpadding sama:
+
+          Problem N · Advantages K · Services N · Products K
+          Audience N→K · HowToOrder N · Stats K · Faq N
+        (K = teks kiri, N = teks kanan)
+
+        Kalau menyisipkan section baru, beri arah yang berlawanan dari
+        tetangganya; dua diptych searah berturut-turut mematahkan ritmenya.
+      */}
       <Hero />
       <Problem />
       <Advantages items={advantages} />
@@ -55,10 +73,10 @@ export default async function HomePage() {
       <Products items={products} />
       <Audience />
       <HowToOrder />
-      <OpeningHours settings={settings} />
-      <Stats settings={settings} />
       <Testimonials items={testimonials} />
+      <Stats settings={settings} />
       <Faq items={faqs} />
+      <OpeningHours settings={settings} />
       <FinalCta />
     </>
   );

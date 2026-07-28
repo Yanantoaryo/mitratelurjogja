@@ -5,53 +5,52 @@ import Reveal from "@/components/Reveal";
 const SERVICES = [
   {
     Icon: Truck,
-    title: "Gratis Ongkir Se-DIY",
+    title: "Gratis ongkir se-DIY",
     description:
-      "Pengiriman gratis ke seluruh Daerah Istimewa Yogyakarta dan sekitarnya, langsung ke lokasi Anda tanpa biaya tersembunyi.",
+      "Pengiriman gratis ke seluruh Daerah Istimewa Yogyakarta, langsung ke lokasi Anda, tanpa biaya tersembunyi.",
   },
   {
     Icon: ShieldCheck,
-    title: "Garansi Telur Pecah",
+    title: "Garansi telur pecah",
     description:
-      "Telur yang pecah atau retak saat diterima kami ganti. Anda tidak perlu menanggung kerugian karena kerusakan pengiriman.",
+      "Telur yang pecah atau retak saat diterima kami ganti. Kerugian pengiriman bukan tanggungan Anda.",
   },
   {
     Icon: Building2,
-    title: "Layanan B2B & Grosir",
+    title: "Layanan B2B & grosir",
     description:
-      "Penawaran khusus untuk restoran, hotel, cafe, katering, dan toko grosir dengan pasokan rutin dan harga kerja sama.",
+      "Penawaran khusus untuk restoran, hotel, kafe, katering, dan toko grosir dengan pasokan rutin.",
   },
   {
     Icon: CalendarClock,
-    title: "Harga Update Harian",
+    title: "Harga diperbarui harian",
     description:
-      "Harga diperbarui setiap hari mengikuti pasar, jadi Anda selalu mendapat penawaran paling adil dan kompetitif.",
+      "Harga mengikuti pasar dan diperbarui tiap hari, jadi Anda selalu bisa membandingkan sebelum memesan.",
   },
 ];
 
+/**
+ * Diptych arah balik. Empat layanan disusun 2×2 di sisi bukti; garis
+ * pemisah atas dihapus karena Split Studio memakai gutter sebagai
+ * pemisah, bukan rule.
+ */
 export default function Services() {
   return (
     <section id="layanan" className="section bg-white">
       <Container>
-        <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <Reveal>
-            <p className="section-label">Layanan Kami</p>
-            <h2 className="section-title">Lebih dari Sekadar Menjual Telur</h2>
+        <div className="split split-flip">
+          <Reveal className="split-copy">
+            <h2 className="section-title">Lebih dari sekadar menjual telur</h2>
             <p className="mt-4 text-ink-mid">
-              Kami menyediakan layanan yang membuat pengadaan telur Anda
-              mudah, aman, dan bisa diandalkan setiap hari.
+              Pengadaan telur yang bisa diandalkan bukan cuma soal barangnya —
+              tapi soal apa yang terjadi kalau ada yang meleset.
             </p>
           </Reveal>
 
-          <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
-            {SERVICES.map(({ Icon, title, description }, i) => (
-              <Reveal
-                as="article"
-                key={title}
-                delay={(i % 2) * 100}
-                className="border-t-2 border-ink/10 pt-6"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-brand bg-brand-yellow/15 text-ink">
+          <Reveal as="ul" delay={120} className="grid gap-8 sm:grid-cols-2">
+            {SERVICES.map(({ Icon, title, description }) => (
+              <li key={title}>
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-brand bg-tint-100 text-ink">
                   <Icon size={21} aria-hidden />
                 </span>
                 <h3 className="mt-4 text-lg font-extrabold text-ink">
@@ -60,9 +59,9 @@ export default function Services() {
                 <p className="mt-2 text-sm leading-relaxed text-ink-mid">
                   {description}
                 </p>
-              </Reveal>
+              </li>
             ))}
-          </div>
+          </Reveal>
         </div>
       </Container>
     </section>

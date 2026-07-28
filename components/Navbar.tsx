@@ -109,7 +109,7 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3 md:top-5">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 rounded-pill border border-ink/10 bg-white/95 pl-4 pr-2 shadow-card-hover backdrop-blur md:pl-6">
+      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 rounded-pill border border-ink/10 bg-white/95 pl-4 pr-2 shadow-card-hover backdrop-blur lg:pl-6">
         <Link href="/" className="flex items-center gap-2.5">
           <Image
             src="/logo-mtj.png"
@@ -125,7 +125,13 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav aria-label="Menu utama" className="hidden md:block">
+        {/*
+          Ambang desktop di lg (1024px), bukan md (768px). Di 768px, pill
+          harus memuat wordmark + enam tautan + CTA sekaligus, dan teks
+          "Pesan Sekarang" pecah jadi dua baris. Menu mobile dipertahankan
+          sampai benar-benar ada ruang.
+        */}
+        <nav aria-label="Menu utama" className="hidden lg:block">
           <ul className="flex items-center gap-6">
             {NAV_LINKS.map((l) =>
               l.children ? (
@@ -148,14 +154,14 @@ export default function Navbar() {
           href={WA_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-primary hidden h-10 rounded-pill px-5 py-0 md:inline-flex"
+          className="btn btn-primary hidden h-10 whitespace-nowrap rounded-pill px-5 py-0 lg:inline-flex"
         >
-          <MessageCircle size={15} /> Pesan Sekarang
+          <MessageCircle size={15} aria-hidden /> Pesan Sekarang
         </a>
 
         <button
           type="button"
-          className="focus-ring mr-1 rounded-pill p-2 md:hidden"
+          className="focus-ring mr-1 rounded-pill p-2 lg:hidden"
           aria-label={open ? "Tutup menu" : "Buka menu"}
           aria-expanded={open}
           aria-controls="menu-mobile"
@@ -169,7 +175,7 @@ export default function Navbar() {
         <nav
           id="menu-mobile"
           aria-label="Menu utama"
-          className="mx-auto mt-2 flex w-full max-w-5xl flex-col gap-1 rounded-brand-lg border border-ink/10 bg-white px-5 py-4 shadow-card-hover md:hidden"
+          className="mx-auto mt-2 flex w-full max-w-5xl flex-col gap-1 rounded-brand-lg border border-ink/10 bg-white px-5 py-4 shadow-card-hover lg:hidden"
         >
           {NAV_LINKS.map((l) => (
             <div key={l.href}>

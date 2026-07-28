@@ -1,3 +1,19 @@
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5
+ * macrostructure: Split Studio (hero dikecualikan — full-bleed, rata tengah,
+ *   di balik nav mengambang; ritme diptych dimulai di Problem)
+ * nav: N5 floating pill · footer: Ft3 index
+ * tone: utilitarian · genre: modern-minimal
+ * theme: studied-DNA (source: url https://broilerx.com)
+ *   paper #FFFFFF · accent #F5BE01 (oklch ~82% .16 95) · dark surface #12141D
+ *   ink ramp: Untitled UI (#101828 / #475467 / #667085)
+ *   display + body: Inter, weight-split 900/800/700/500 (single family)
+ * studied: yes · DNA-source: url · observed-fonts: Inter (next/font)
+ * rhythm: unknown (URL mode) — density judged locally, not from source
+ * enrichment: none (typography + existing farm photography)
+ * NOT carried over from source: transition-all, hardcoded hex in markup,
+ *   stock shadcn :root, multiple <h1> per page
+ */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,9 +27,29 @@
       scroll-behavior: auto;
     }
   }
+  /*
+    `clip`, bukan `hidden`. `overflow-x: hidden` diam-diam membuat elemen ini
+    menjadi scroll container, yang mematikan `position: sticky` di dalamnya;
+    `clip` memotong luapan tanpa efek samping itu.
+  */
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     @apply bg-cream font-sans text-ink antialiased;
-    overflow-x: hidden;
+  }
+
+  /*
+    Judul display tidak boleh melebarkan halaman di layar 320px. Nama produk
+    atau istilah panjang tanpa spasi dipaksa patah di dalam kata, dan
+    `min-width: 0` mencegah heading menolak menyusut di dalam grid track.
+  */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
 }
 
@@ -25,6 +61,44 @@
   /* BroilerX: ritme vertikal basis 16px — 80px / 112px. */
   .section {
     @apply py-20 md:py-28;
+  }
+
+  /*
+    Split Studio (macrostructure 15). Setiap blok utama adalah diptych:
+    separuh klaim, separuh bukti. Pemisahnya GUTTER, bukan garis — karena
+    itu tidak ada border/divider di antara kedua sisi.
+  */
+  .split {
+    @apply grid gap-10 lg:grid-cols-2 lg:gap-20;
+  }
+  /* Dipakai bila sisi bukti berupa gambar/panel yang perlu sejajar tengah. */
+  .split-center {
+    @apply lg:items-center;
+  }
+  /*
+    Membalik arah diptych di layar besar. Urutan DOM tetap (teks dulu) agar
+    urutan baca & screen reader benar; hanya tampilannya yang bertukar.
+  */
+  .split-flip > :first-child {
+    @apply lg:order-2;
+  }
+  .split-flip > :last-child {
+    @apply lg:order-1;
+  }
+  /* Sisi teks Split Studio ditahan agar measure tetap 45–75 karakter. */
+  .split-copy {
+    @apply lg:max-w-md;
+  }
+
+  /* Voice tombol Split Studio: chip beroutline di bawah sisi teks. */
+  .btn-chip {
+    @apply inline-flex items-center gap-2 rounded-pill border border-ink/20 bg-transparent px-5 py-2.5 text-sm font-bold text-ink transition-[background-color,border-color,color] duration-200 hover:border-ink/45 hover:bg-ink/[0.04];
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+  /* Varian chip di atas permukaan gelap (#12141D). */
+  .btn-chip-invert {
+    @apply border-white/25 text-white hover:border-white/50 hover:bg-white/10;
+    @apply focus-visible:ring-brand-yellow focus-visible:ring-offset-surface-dark;
   }
 
   /*

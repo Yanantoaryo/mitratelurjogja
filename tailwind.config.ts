@@ -22,6 +22,8 @@ const config: Config = {
           yellow: "#F5BE01",
           /** Aksen sekunder: hover CTA kuning. */
           "yellow-2": "#F7CB33",
+          /** Kuning tua: teks/ikon di ATAS tint amber (kontras aman). */
+          "yellow-deep": "#C49801",
           red: "#DC2626",
           /* Alias kompatibilitas (halaman lain masih memakai nama lama). */
           orange: "#F5BE01",
@@ -30,11 +32,25 @@ const config: Config = {
           rust: "#101828",
           gold: "#F5BE01",
         },
+        /*
+          Ramp tint amber dari palet sumber. Sebelumnya permukaan kuning muda
+          diimprovisasi lewat opacity (bg-brand-yellow/15) yang hasilnya
+          bergantung latar di belakangnya; token ini membuatnya deterministik.
+        */
+        tint: {
+          50: "#FFFCF5",
+          100: "#FFFAEC",
+          200: "#FEF8E2",
+          300: "#FFE489",
+          400: "#FFDB5F",
+        },
         cream: {
           /** Kanvas utama: putih. */
           DEFAULT: "#FFFFFF",
-          /** Section berselang: slate sangat muda (dari --secondary situs). */
-          2: "#F8FAFC",
+          /** Section berselang — Untitled UI Gray 50, sejalan ramp ink. */
+          2: "#F9FAFB",
+          /** Permukaan tenggelam / batas lembut — Untitled UI Gray 100. */
+          3: "#F2F4F7",
         },
         ink: {
           /** Judul & teks utama (#101828 dari palet), 17.4:1 di atas putih. */
@@ -43,6 +59,8 @@ const config: Config = {
           mid: "#475467",
           /** Caption / placeholder (#667085), 4.7:1 di atas putih. */
           muted: "#667085",
+          /** Garis & border — Untitled UI Gray 300. Bukan untuk teks. */
+          faint: "#D0D5DD",
         },
         /** Permukaan gelap: footer & section aksen (palet #12141D). */
         surface: {

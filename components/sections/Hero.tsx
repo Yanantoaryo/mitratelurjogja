@@ -10,8 +10,15 @@ import Container from "@/components/Container";
 import Reveal from "@/components/Reveal";
 import { WA_URL } from "@/lib/site";
 
+/*
+  Keempatnya adalah janji layanan yang bisa dipertanggungjawabkan, bukan
+  metrik. Baris pertama sebelumnya berbunyi "200+ Mitra Aktif" — angka itu
+  tidak punya sumber terverifikasi (komentar kode lamanya hanya menyebut
+  "angka dari halaman lama"). Kalau angka riilnya ada, tempatnya di
+  siteSettings.stats supaya bisa diperbarui tanpa menyentuh kode.
+*/
 const PROOFS = [
-  { Icon: Users, label: "200+ Mitra Aktif" },
+  { Icon: Users, label: "Melayani B2B & Rumah Tangga" },
   { Icon: Truck, label: "Gratis Ongkir Se-DIY" },
   { Icon: ShieldCheck, label: "Garansi Telur Pecah" },
   { Icon: PackageCheck, label: "Stok Selalu Ada" },
