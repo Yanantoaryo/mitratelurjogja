@@ -36,6 +36,6 @@ scripts/           # Seed topic-brief ke Strapi
 legacy/            # Situs statis lama (referensi konten)
 ```
 
-## Deploy ke VPS Sumopod (Strapi + Next.js + Nginx + PM2)
+## Deploy ke VPS (Dokploy + Strapi v5 + Traefik)
 
-Lihat panduan lengkap langkah demi langkah di `STRAPI_MIGRATION_GUIDE.md` dan template Nginx di `deploy/nginx-mitratelurjogja.conf`.
+Lihat dokumentasi lengkap arsitektur produksi, alur update/redesign, env var, dan operasional cron di `STRAPI_MIGRATION_GUIDE.md` serta template stack di `deploy/docker-compose.dokploy.yml`.
