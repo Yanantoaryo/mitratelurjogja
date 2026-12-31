@@ -19,6 +19,11 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --font-sans: "Inter Variable";
+    --font-display: "Inter Variable";
+  }
+
   html {
     scroll-behavior: smooth;
   }

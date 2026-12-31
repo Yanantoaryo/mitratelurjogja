@@ -1,20 +1,9 @@
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter";
 
 /**
- * Desain BroilerX (DESIGN-broilerx-com.md): satu keluarga Inter untuk seluruh
- * halaman — heading weight 900 (voice tipografis brand), body 400–500.
- * Kedua variabel lama diarahkan ke Inter agar komponen tidak perlu diubah.
+ * Font Inter di-bundle lokal via @fontsource-variable/inter agar build Docker
+ * tidak bergantung pada akses jaringan ke fonts.googleapis.com.
+ * Variabel CSS `--font-sans` & `--font-display` didefinisikan di app/globals.css.
  */
-export const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-export const interDisplay = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-display",
-  display: "swap",
-});
+export const inter = { variable: "" };
+export const interDisplay = { variable: "" };
