@@ -31,10 +31,9 @@ COPY deploy/strapi/config/database.js /app/config/database.js
 COPY deploy/bootstrap-strapi-schemas.mjs /tmp/bootstrap-strapi-schemas.mjs
 RUN node /tmp/bootstrap-strapi-schemas.mjs /app && rm /tmp/bootstrap-strapi-schemas.mjs
 
-ENV NODE_ENV=production \
-    NODE_OPTIONS="--max-old-space-size=768"
+ENV NODE_ENV=production
 
-RUN npm run build
+RUN NODE_OPTIONS="--max-old-space-size=2048" npm run build
 
 EXPOSE 1337
 
