@@ -23,6 +23,9 @@ RUN npx --yes create-strapi@5.68.0 /app \
     --dbpassword=placeholder \
     --skip-db
 
+# Pastikan driver PostgreSQL (`pg`) terpasang karena `--skip-db` melewatinya
+RUN npm install pg --no-audit --no-fund
+
 # Konfigurasi server (reverse proxy /admin) & PostgreSQL via env
 COPY deploy/strapi/config/server.js /app/config/server.js
 COPY deploy/strapi/config/database.js /app/config/database.js
