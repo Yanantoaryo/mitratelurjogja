@@ -1,0 +1,57 @@
+http:
+  middlewares:
+    mtj-redirect-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+  routers:
+    # HTTP -> HTTPS redirect
+    mtj-http:
+      rule: "Host(`mitratelurjogja.com`) || Host(`www.mitratelurjogja.com`)"
+      entryPoints:
+        - web
+      middlewares:
+        - mtj-redirect-https
+      service: mtj-web-svc
+
+    # 1. Endpoint internal Next.js (/api/health & /api/generate-article) - prioritas tertinggi
+    mtj-next-api:
+      rule: "(Host(`mitratelurjogja.com`) || Host(`www.mitratelurjogja.com`)) && (Path(`/api/health`) || Path(`/api/generate-article`))"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      priority: 100
+      service: mtj-web-svc
+
+    # 2. Strapi Admin, Uploads, REST API, & route internal admin Strapi
+    mtj-strapi:
+      rule: "(Host(`mitratelurjogja.com`) || Host(`www.mitratelurjogja.com`)) && (PathPrefix(`/admin`) || PathPrefix(`/uploads`) || PathPrefix(`/api/`) || PathPrefix(`/content-manager`) || PathPrefix(`/content-type-builder`) || PathPrefix(`/upload`) || PathPrefix(`/users-permissions`) || PathPrefix(`/i18n`) || PathPrefix(`/email`) || PathPrefix(`/_health`))"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      priority: 50
+      service: mtj-strapi-svc
+
+    # 3. Website utama Next.js (default)
+    mtj-web:
+      rule: "Host(`mitratelurjogja.com`) || Host(`www.mitratelurjogja.com`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      priority: 10
+      service: mtj-web-svc
+
+  services:
+    mtj-web-svc:
+      loadBalancer:
+        servers:
+          - url: "http://mtj-web:3000"
+
+    mtj-strapi-svc:
+      loadBalancer:
+        servers:
+          - url: "http://mtj-strapi:1337"

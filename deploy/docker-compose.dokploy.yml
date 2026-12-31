@@ -1,0 +1,87 @@
+services:
+  strapi-db:
+    image: postgres:16-alpine
+    container_name: mtj-strapi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${STRAPI_DB_NAME:-strapi_mtj}
+      POSTGRES_USER: ${STRAPI_DB_USER:-strapi_user}
+      POSTGRES_PASSWORD: ${STRAPI_DB_PASSWORD:?Set STRAPI_DB_PASSWORD di env Dokploy}
+    volumes:
+      - strapi_pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${STRAPI_DB_USER:-strapi_user} -d ${STRAPI_DB_NAME:-strapi_mtj}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  strapi:
+    build:
+      context: ..
+      dockerfile: deploy/strapi/Dockerfile
+    container_name: mtj-strapi
+    restart: unless-stopped
+    depends_on:
+      strapi-db:
+        condition: service_healthy
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "1337"
+      PUBLIC_URL: ${NEXT_PUBLIC_SITE_URL:-https://mitratelurjogja.com}
+      DATABASE_HOST: strapi-db
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: ${STRAPI_DB_NAME:-strapi_mtj}
+      DATABASE_USERNAME: ${STRAPI_DB_USER:-strapi_user}
+      DATABASE_PASSWORD: ${STRAPI_DB_PASSWORD}
+      APP_KEYS: ${STRAPI_APP_KEYS:?Set STRAPI_APP_KEYS}
+      API_TOKEN_SALT: ${STRAPI_API_TOKEN_SALT:?Set STRAPI_API_TOKEN_SALT}
+      ADMIN_JWT_SECRET: ${STRAPI_ADMIN_JWT_SECRET:?Set STRAPI_ADMIN_JWT_SECRET}
+      TRANSFER_TOKEN_SALT: ${STRAPI_TRANSFER_TOKEN_SALT:?Set STRAPI_TRANSFER_TOKEN_SALT}
+      JWT_SECRET: ${STRAPI_JWT_SECRET:?Set STRAPI_JWT_SECRET}
+      ENCRYPTION_KEY: ${STRAPI_ENCRYPTION_KEY:?Set STRAPI_ENCRYPTION_KEY}
+    volumes:
+      - strapi_uploads:/app/public/uploads
+    networks:
+      internal:
+      dokploy-network:
+        aliases:
+          - mtj-strapi
+
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_STRAPI_URL: ${NEXT_PUBLIC_STRAPI_URL:-https://mitratelurjogja.com}
+        STRAPI_URL: http://mtj-strapi:1337
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://mitratelurjogja.com}
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+    container_name: mtj-web
+    restart: unless-stopped
+    depends_on:
+      - strapi
+    environment:
+      STRAPI_URL: http://mtj-strapi:1337
+      NEXT_PUBLIC_STRAPI_URL: ${NEXT_PUBLIC_STRAPI_URL:-https://mitratelurjogja.com}
+      STRAPI_API_TOKEN: ${STRAPI_API_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CRON_SECRET: ${CRON_SECRET:-}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://mitratelurjogja.com}
+      NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+    networks:
+      internal:
+      dokploy-network:
+        aliases:
+          - mtj-web
+
+volumes:
+  strapi_pgdata:
+  strapi_uploads:
+
+networks:
+  internal:
+    driver: bridge
+  dokploy-network:
+    external: true
