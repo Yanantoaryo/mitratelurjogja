@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { GalleryImage } from "@/sanity/lib/types";
+import type { GalleryImage } from "@/lib/cms/types";
 
 const FOCUSABLE = "button, a[href], [tabindex]:not([tabindex='-1'])";
 
@@ -85,7 +85,7 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
     <>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {images.map((img, i) => (
-          <li key={img._id}>
+          <li key={img.id}>
             <button
               type="button"
               onClick={(e) => {
@@ -101,8 +101,6 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
                   alt={img.alt ?? img.title}
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  placeholder={img.lqip ? "blur" : "empty"}
-                  blurDataURL={img.lqip}
                   // Foto pertama adalah elemen LCP halaman ini. Tanpa priority
                   // ia dimuat lazy dan LCP menunggu giliran unduhannya.
                   priority={i === 0}
@@ -173,8 +171,6 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
               width={current.width}
               height={current.height}
               sizes="(min-width: 1024px) 60vw, 100vw"
-              placeholder={current.lqip ? "blur" : "empty"}
-              blurDataURL={current.lqip}
               className="mx-auto max-h-[75vh] w-auto rounded-brand object-contain"
             />
             <figcaption className="mt-4 text-center text-sm text-white/80">

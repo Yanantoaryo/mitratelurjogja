@@ -16,30 +16,22 @@ import {
   localBusinessSchema,
   organizationSchema,
 } from "@/lib/jsonld";
-import { sanityFetch } from "@/sanity/lib/fetch";
 import {
-  advantagesQuery,
-  faqsQuery,
-  productsQuery,
-  siteSettingsQuery,
-  testimonialsQuery,
-} from "@/sanity/lib/queries";
-import type {
-  Advantage,
-  Faq as FaqType,
-  Product,
-  SiteSettings,
-  Testimonial,
-} from "@/sanity/lib/types";
+  getAdvantages,
+  getFaqs,
+  getProducts,
+  getSiteSettings,
+  getTestimonials,
+} from "@/lib/cms/queries";
 
 export default async function HomePage() {
   const [products, advantages, testimonials, faqs, settings] =
     await Promise.all([
-      sanityFetch<Product[]>(productsQuery),
-      sanityFetch<Advantage[]>(advantagesQuery),
-      sanityFetch<Testimonial[]>(testimonialsQuery),
-      sanityFetch<FaqType[]>(faqsQuery),
-      sanityFetch<SiteSettings | null>(siteSettingsQuery),
+      getProducts(),
+      getAdvantages(),
+      getTestimonials(),
+      getFaqs(),
+      getSiteSettings(),
     ]);
 
   return (

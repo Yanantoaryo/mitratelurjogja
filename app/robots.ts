@@ -10,13 +10,13 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // /studio adalah CMS; /api menulis ke dataset dan tidak punya konten.
-        disallow: ["/studio", "/studio/", "/api/"],
+        // /admin adalah panel CMS Strapi; /api/generate-article & /api/health endpoint internal.
+        disallow: ["/admin", "/admin/", "/api/"],
       },
       ...AI_CRAWLERS.map((userAgent) => ({
         userAgent,
         allow: "/",
-        disallow: ["/studio", "/studio/", "/api/"],
+        disallow: ["/admin", "/admin/", "/api/"],
       })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

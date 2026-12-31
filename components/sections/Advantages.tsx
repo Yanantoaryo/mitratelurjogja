@@ -1,7 +1,7 @@
 import Container from "@/components/Container";
 import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
-import type { Advantage } from "@/sanity/lib/types";
+import type { Advantage } from "@/lib/cms/types";
 
 /**
  * Diptych: pernyataan posisi di kiri, daftar keunggulan di kanan.
@@ -27,7 +27,7 @@ export default function Advantages({ items }: { items: Advantage[] }) {
 
           <Reveal as="ul" delay={120} className="grid gap-8 sm:grid-cols-2">
             {items.map((item) => (
-              <li key={item._id}>
+              <li key={item.id}>
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-brand bg-tint-100 text-ink">
                   <Icon name={item.icon} />
                 </span>

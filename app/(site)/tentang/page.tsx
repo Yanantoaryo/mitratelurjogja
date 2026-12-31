@@ -5,9 +5,7 @@ import { MessageCircle } from "lucide-react";
 import Container from "@/components/Container";
 import Icon from "@/components/Icon";
 import { SITE_URL, WA_URL } from "@/lib/site";
-import { sanityFetch } from "@/sanity/lib/fetch";
-import { advantagesQuery, siteSettingsQuery } from "@/sanity/lib/queries";
-import type { Advantage, SiteSettings } from "@/sanity/lib/types";
+import { getAdvantages, getSiteSettings } from "@/lib/cms/queries";
 
 const TITLE = "Tentang Kami";
 const DESCRIPTION =
@@ -26,8 +24,8 @@ export const metadata: Metadata = {
 
 export default async function TentangPage() {
   const [settings, advantages] = await Promise.all([
-    sanityFetch<SiteSettings | null>(siteSettingsQuery),
-    sanityFetch<Advantage[]>(advantagesQuery),
+    getSiteSettings(),
+    getAdvantages(),
   ]);
 
   const stats = settings?.stats?.filter((s) => s.value && s.label) ?? [];
@@ -99,7 +97,7 @@ export default async function TentangPage() {
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {advantages.map((item) => (
                 <article
-                  key={item._id}
+                  key={item.id}
                   className="card p-6"
                 >
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-brand bg-brand-orange/10 text-brand-rust">

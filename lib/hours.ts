@@ -1,4 +1,4 @@
-import type { OpeningHours } from "@/sanity/lib/types";
+import type { OpeningHours } from "@/lib/cms/types";
 
 export const DAY_LABELS: Record<string, string> = {
   Monday: "Senin",

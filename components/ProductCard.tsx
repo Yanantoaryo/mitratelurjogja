@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { urlFor } from "@/sanity/lib/image";
-import type { Product } from "@/sanity/lib/types";
+import type { Product } from "@/lib/cms/types";
 import { formatPrice } from "@/lib/format";
 import { waLink } from "@/lib/site";
 
@@ -13,9 +12,9 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <article className="card card-hover flex w-full flex-col overflow-hidden">
       <div className="relative aspect-[4/3] bg-cream-2">
-        {image ? (
+        {image?.url ? (
           <Image
-            src={urlFor(image).width(800).height(600).fit("crop").url()}
+            src={image.url}
             alt={name}
             fill
             sizes="(min-width: 768px) 50vw, 100vw"

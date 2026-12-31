@@ -3,7 +3,7 @@ import Container from "@/components/Container";
 import Reveal from "@/components/Reveal";
 import { DAY_LABELS, formatDays, isOpenNow } from "@/lib/hours";
 import { ADDRESS } from "@/lib/site";
-import type { SiteSettings } from "@/sanity/lib/types";
+import type { SiteSettings } from "@/lib/cms/types";
 
 export default function OpeningHours({
   settings,

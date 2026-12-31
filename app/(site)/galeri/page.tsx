@@ -4,9 +4,7 @@ import GalleryGrid from "@/components/GalleryGrid";
 import JsonLd from "@/components/JsonLd";
 import { imageGallerySchema } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/site";
-import { sanityFetch } from "@/sanity/lib/fetch";
-import { galleryImagesQuery } from "@/sanity/lib/queries";
-import type { GalleryImage } from "@/sanity/lib/types";
+import { getGalleryImages } from "@/lib/cms/queries";
 
 const TITLE = "Galeri Aktivitas";
 const DESCRIPTION =
@@ -24,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GaleriPage() {
-  const images = await sanityFetch<GalleryImage[]>(galleryImagesQuery);
+  const images = await getGalleryImages();
 
   return (
     <section className="section">
@@ -37,7 +35,7 @@ export default async function GaleriPage() {
         <div className="mt-10">
           {images.length === 0 ? (
             <p className="rounded-brand border border-dashed border-ink/20 px-6 py-10 text-center text-sm text-ink-muted">
-              Belum ada foto. Tambahkan lewat Studio.
+              Belum ada foto. Tambahkan lewat panel Admin.
             </p>
           ) : (
             <GalleryGrid images={images} />

@@ -1,37 +1,24 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { groq } from "next-sanity";
-import { getWriteClient } from "@/sanity/lib/writeClient";
+import {
+  getStrapiBaseUrl,
+  getStrapiHeaders,
+  unwrapEntry,
+  unwrapList,
+} from "@/lib/cms/client";
+import type { StrapiBlock } from "@/lib/cms/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-/**
- * Diukur secara lokal: satu kali jalan Opus 4.8 memakan 32 dan 56 detik pada
- * dua kesempatan. Durasinya bergantung pada panjang artikel dan latensi API,
- * bukan angka tetap.
- *
- * 300 detik adalah default sekaligus maksimum pada paket Vercel Hobby dengan
- * fluid compute, jadi nilai ini aman di semua paket. Melewatinya menghasilkan
- * FUNCTION_INVOCATION_TIMEOUT (504).
- */
 export const maxDuration = 300;
 
-/** Brief aktif yang paling lama tidak dipakai; yang belum pernah dipakai didahulukan. */
-const nextBriefQuery = groq`
-  *[_type == "topicBrief" && active == true] | order(coalesce(lastUsedAt, "1970-01-01") asc)[0] {
-    _id, title, topic, keywords,
-    "categoryId": category._ref,
-    "categoryTitle": category->title
-  }
-`;
-
 interface TopicBrief {
-  _id: string;
+  id: string;
   title: string;
   topic: string;
   keywords?: string[];
+  lastUsedAt?: string | null;
   categoryId?: string;
   categoryTitle?: string;
 }
@@ -83,38 +70,60 @@ Aturan:
 - Tulis 5 sampai 9 blok isi. Mulai dengan satu paragraf pembuka sebelum heading pertama.
 - Slug harus kebab-case dan diturunkan dari judul.`;
 
-/** Bandingkan rahasia lewat digest berukuran tetap agar panjangnya tidak bocor lewat waktu eksekusi. */
 function secretMatches(provided: string, expected: string): boolean {
   const a = createHash("sha256").update(provided).digest();
   const b = createHash("sha256").update(expected).digest();
   return timingSafeEqual(a, b);
 }
 
-/**
- * Vercel Cron memanggil endpoint dengan GET dan mengirim rahasia sebagai
- * `Authorization: Bearer <CRON_SECRET>`. Header `x-cron-secret` disediakan
- * untuk pemanggilan manual lewat curl.
- */
 function extractSecret(request: Request): string {
   const bearer = request.headers.get("authorization");
   if (bearer?.startsWith("Bearer ")) return bearer.slice(7);
   return request.headers.get("x-cron-secret") ?? "";
 }
 
-let keyCounter = 0;
-const nextKey = () => `k${Date.now().toString(36)}${(keyCounter++).toString(36)}`;
+/**
+ * Mengonversi blok terstruktur hasil Claude ke format Strapi v5 Rich Text (Blocks),
+ * sekaligus menggabungkan bullet berurutan ke dalam satu node `list`.
+ */
+function toStrapiBlocks(blocks: GeneratedArticle["body"]): StrapiBlock[] {
+  const result: StrapiBlock[] = [];
 
-function toPortableText(blocks: GeneratedArticle["body"]) {
-  return blocks.map((block) => ({
-    _type: "block",
-    _key: nextKey(),
-    style: block.kind === "heading" ? "h2" : "normal",
-    ...(block.kind === "bullet" && { listItem: "bullet", level: 1 }),
-    markDefs: [],
-    children: [
-      { _type: "span", _key: nextKey(), text: block.text, marks: [] },
-    ],
-  }));
+  for (const block of blocks) {
+    if (block.kind === "heading") {
+      result.push({
+        type: "heading",
+        level: 2,
+        children: [{ type: "text", text: block.text }],
+      });
+      continue;
+    }
+
+    if (block.kind === "bullet") {
+      const prev = result[result.length - 1];
+      const item = {
+        type: "list-item" as const,
+        children: [{ type: "text" as const, text: block.text }],
+      };
+      if (prev && prev.type === "list" && prev.format === "unordered") {
+        prev.children = [...(prev.children ?? []), item];
+      } else {
+        result.push({
+          type: "list",
+          format: "unordered",
+          children: [item],
+        });
+      }
+      continue;
+    }
+
+    result.push({
+      type: "paragraph",
+      children: [{ type: "text", text: block.text }],
+    });
+  }
+
+  return result;
 }
 
 function slugify(raw: string): string {
@@ -128,17 +137,57 @@ function slugify(raw: string): string {
     .slice(0, 96);
 }
 
+async function fetchNextBrief(
+  strapiBase: string,
+  headers: HeadersInit
+): Promise<TopicBrief | null> {
+  const res = await fetch(
+    `${strapiBase}/api/topic-briefs?filters[active][$eq]=true&populate=category&pagination[pageSize]=100`,
+    { headers, cache: "no-store" }
+  );
+  if (!res.ok) {
+    throw new Error(`Gagal membaca topic-briefs (${res.status})`);
+  }
+  const json = (await res.json()) as { data?: unknown[] };
+  const items = unwrapList<Record<string, unknown>>(json.data);
+  if (items.length === 0) return null;
+
+  const briefs: TopicBrief[] = items.map((item) => {
+    const cat = unwrapEntry<Record<string, unknown>>(
+      (item.category as Record<string, unknown> | undefined)?.data ??
+        item.category
+    );
+    return {
+      id: item.id,
+      title: String(item.title ?? ""),
+      topic: String(item.topic ?? ""),
+      keywords: Array.isArray(item.keywords)
+        ? item.keywords.map((k) => String(k))
+        : undefined,
+      lastUsedAt:
+        typeof item.lastUsedAt === "string" ? item.lastUsedAt : null,
+      categoryId: cat?.id || undefined,
+      categoryTitle: typeof cat?.title === "string" ? cat.title : undefined,
+    };
+  });
+
+  // Sort di JS agar `null` (belum pernah dipakai) selalu didahulukan di PostgreSQL maupun MySQL.
+  briefs.sort((a, b) =>
+    (a.lastUsedAt ?? "1970-01-01").localeCompare(b.lastUsedAt ?? "1970-01-01")
+  );
+  return briefs[0] ?? null;
+}
+
 async function handler(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
   const apiKey = process.env.ANTHROPIC_API_KEY;
+  const strapiToken = process.env.STRAPI_API_TOKEN;
 
   if (!cronSecret) {
     console.error("generate-article: CRON_SECRET belum diset");
     return NextResponse.json({ error: "Server misconfigured" }, { status: 500 });
   }
 
-  // Endpoint ini menulis ke dataset dan memanggil API berbayar. Tanpa secret
-  // yang cocok, tolak sebelum menyentuh keduanya.
   if (!secretMatches(extractSecret(request), cronSecret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -148,15 +197,22 @@ async function handler(request: Request) {
     return NextResponse.json({ error: "Server misconfigured" }, { status: 500 });
   }
 
-  let sanity: ReturnType<typeof getWriteClient>;
-  try {
-    sanity = getWriteClient();
-  } catch {
-    console.error("generate-article: SANITY_API_WRITE_TOKEN belum diset");
+  if (!strapiToken) {
+    console.error("generate-article: STRAPI_API_TOKEN belum diset");
     return NextResponse.json({ error: "Server misconfigured" }, { status: 500 });
   }
 
-  const brief = await sanity.fetch<TopicBrief | null>(nextBriefQuery);
+  const strapiBase = getStrapiBaseUrl();
+  const strapiHeaders = getStrapiHeaders(true);
+
+  let brief: TopicBrief | null;
+  try {
+    brief = await fetchNextBrief(strapiBase, strapiHeaders);
+  } catch (err) {
+    console.error("generate-article: gagal fetch topicBrief", err);
+    return NextResponse.json({ error: "Strapi read failed" }, { status: 502 });
+  }
+
   if (!brief) {
     return NextResponse.json(
       { error: "Tidak ada topicBrief aktif" },
@@ -171,8 +227,6 @@ async function handler(request: Request) {
     const message = await anthropic.messages.create({
       model: "claude-opus-4-8",
       max_tokens: 16000,
-      // Wajib eksplisit. Berbeda dari Fable 5 yang thinking-nya selalu menyala,
-      // Opus 4.8 berjalan tanpa berpikir sama sekali bila field ini dihilangkan.
       thinking: { type: "adaptive" },
       output_config: {
         effort: "medium",
@@ -196,8 +250,6 @@ async function handler(request: Request) {
       ],
     });
 
-    // Penolakan datang sebagai HTTP 200 dengan content kosong, bukan sebagai
-    // error. Cek stop_reason sebelum membaca content, bukan sesudah.
     if (message.stop_reason === "refusal") {
       console.error("generate-article: model menolak", message.stop_details);
       return NextResponse.json({ error: "Permintaan ditolak" }, { status: 422 });
@@ -236,42 +288,52 @@ async function handler(request: Request) {
     return NextResponse.json({ error: "Slug kosong" }, { status: 502 });
   }
 
-  // Ditulis sebagai draft, bukan dokumen publik. Owner meninjau di Studio lalu
-  // menekan Publish. Query artikel menyaring `drafts.**`, jadi ini tidak tampil.
-  const draftId = `drafts.article-${slug}`;
-
-  await sanity.createOrReplace({
-    _id: draftId,
-    _type: "article",
-    title: generated.title,
-    slug: { _type: "slug", current: slug },
-    excerpt: generated.excerpt,
-    body: toPortableText(generated.body),
-    tags: generated.tags,
-    author: "Mitra Telur Jogja",
-    source: "claude-ai",
-    ...(brief.categoryId && {
-      category: { _type: "reference", _ref: brief.categoryId },
+  // Ditulis sebagai draft (`?status=draft` pada Strapi v5) agar owner meninjau
+  // dan klik Publish di /admin terlebih dahulu.
+  const createRes = await fetch(`${strapiBase}/api/articles?status=draft`, {
+    method: "POST",
+    headers: strapiHeaders,
+    body: JSON.stringify({
+      data: {
+        title: generated.title,
+        slug,
+        excerpt: generated.excerpt,
+        body: toStrapiBlocks(generated.body),
+        tags: generated.tags,
+        author: "Mitra Telur Jogja",
+        source: "claude-ai",
+        ...(brief.categoryId && { category: brief.categoryId }),
+      },
     }),
-    // publishedAt sengaja dikosongkan: owner mengisinya saat publish, dan
-    // query publik mensyaratkan defined(publishedAt).
   });
 
-  await sanity
-    .patch(brief._id)
-    .set({ lastUsedAt: new Date().toISOString() })
-    .commit();
+  if (!createRes.ok) {
+    const errBody = await createRes.text();
+    console.error("generate-article: gagal simpan draft ke Strapi", errBody);
+    return NextResponse.json(
+      { error: "Gagal menyimpan draft ke Strapi" },
+      { status: 502 }
+    );
+  }
+
+  const created = (await createRes.json()) as { data?: { documentId?: string; id?: number } };
+
+  await fetch(`${strapiBase}/api/topic-briefs/${brief.id}`, {
+    method: "PUT",
+    headers: strapiHeaders,
+    body: JSON.stringify({
+      data: { lastUsedAt: new Date().toISOString() },
+    }),
+  });
 
   return NextResponse.json({
     ok: true,
-    draftId,
+    draftId: created.data?.documentId ?? created.data?.id ?? null,
     slug,
     title: generated.title,
     briefUsed: brief.title,
   });
 }
 
-/** Vercel Cron memanggil dengan GET. */
 export const GET = handler;
-/** Pemanggilan manual (curl / Studio) memakai POST. */
 export const POST = handler;

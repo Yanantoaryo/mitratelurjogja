@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import Container from "@/components/Container";
 import Reveal from "@/components/Reveal";
 import { WA_URL } from "@/lib/site";
-import type { Faq as FaqType } from "@/sanity/lib/types";
+import type { Faq as FaqType } from "@/lib/cms/types";
 
 /**
  * Diptych penutup: pertanyaan di sisi bukti, jalan keluar ke WhatsApp di
@@ -33,7 +33,7 @@ export default function Faq({ items }: { items: FaqType[] }) {
 
           <Reveal delay={120} className="divide-y divide-ink/10 border-y border-ink/10">
             {items.map((item) => (
-              <details key={item._id} className="group py-5">
+              <details key={item.id} className="group py-5">
                 <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink marker:content-none">
                   {item.question}
                   <ChevronDown

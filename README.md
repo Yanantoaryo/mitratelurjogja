@@ -1,55 +1,41 @@
 # Mitra Telur Jogja — Website Dinamis
 
-Next.js 15 (App Router) + Sanity CMS + Tailwind CSS. Transformasi dari landing page statis (lihat `/legacy`) sesuai `PRD.md` dan `IMPLEMENTATION_PLAN.md`.
+Next.js 15 (App Router) + **Strapi v5 CMS** (`/admin`) + Tailwind CSS. Transformasi dari landing page statis (lihat `/legacy`) sesuai `PRD.md`.
 
 ## Prasyarat
 
-- **Node.js 18.17+ atau 20+** (WAJIB — belum terinstal saat scaffold dibuat).
-  Download: https://nodejs.org (pilih LTS).
-- Akun Sanity.io, Vercel, dan Anthropic API key.
+- **Node.js 20 LTS** (atau 22/24).
+- **Strapi v5 CMS** berjalan terpisah di port `1337` (atau sesuai `STRAPI_URL`).
+- **PostgreSQL** (disarankan untuk Strapi di VPS) & Anthropic API key (untuk auto-artikel).
 
-## Setup Pertama Kali
+## Setup Lokal
 
 ```bash
-# 1. Install dependency
+# 1. Install dependency (sekalian perbarui lockfile)
 npm install
 
 # 2. Salin env dan isi nilainya
 cp .env.example .env.local
 
-# 3. Buat project Sanity (sekali saja) — akan mengisi projectId
-npx sanity@latest init --env
-#   Pilih "Create new project", dataset: production.
-#   Salin projectId ke NEXT_PUBLIC_SANITY_PROJECT_ID di .env.local
-
-# 4. Jalankan dev server
+# 3. Jalankan dev server Next.js
 npm run dev
 ```
 
-- Situs: http://localhost:3000
-- Sanity Studio (admin CMS): http://localhost:3000/studio
+- Situs utama: `http://localhost:3000`
+- Strapi Admin: `http://localhost:1337/admin` (di production di-proxy lewat Nginx ke `https://mitratelurjogja.com/admin`)
 
 ## Struktur
 
 ```
-app/(site)/        # Halaman publik (punya Navbar + Footer)
-app/studio/        # Sanity Studio embed (/studio)
-components/         # Navbar, Footer, Container
-lib/fonts.ts       # next/font (Fraunces + Plus Jakarta Sans)
-sanity/            # env, client, image builder, schemaTypes
-legacy/            # Situs statis lama (referensi konten, hapus setelah launch)
+app/(site)/        # Halaman publik (Navbar + Footer)
+app/api/           # /api/health & /api/generate-article (Claude AI)
+components/        # UI & section komponen
+lib/cms/           # Strapi REST client, normalizer v5/v4, queries, & types
+deploy/            # Konfigurasi Nginx reverse proxy untuk VPS
+scripts/           # Seed topic-brief ke Strapi
+legacy/            # Situs statis lama (referensi konten)
 ```
 
-## Deploy (Vercel)
+## Deploy ke VPS Sumopod (Strapi + Next.js + Nginx + PM2)
 
-1. Import repo ke Vercel.
-2. Set semua env var dari `.env.example` di dashboard Vercel.
-3. Branch `dev` → Preview, `main` → Production.
-4. **DNS**: pindahkan `mitratelurjogja.com` dari GitHub Pages ke Vercel **hanya saat launch** (lihat `IMPLEMENTATION_PLAN.md` §Cutover).
-
-## Status
-
-- [x] Fase 1 — Foundation (scaffold, tokens, schema, layout) — *butuh `npm install` untuk dijalankan*
-- [ ] Fase 2 — Halaman inti & konten dinamis
-- [ ] Fase 3 — Fitur baru (blog, galeri, jam operasional, auto-artikel)
-- [ ] Fase 4 — SEO/GEO, automasi, launch
+Lihat panduan lengkap langkah demi langkah di `STRAPI_MIGRATION_GUIDE.md` dan template Nginx di `deploy/nginx-mitratelurjogja.conf`.

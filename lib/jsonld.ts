@@ -5,7 +5,7 @@ import type {
   GalleryImage,
   Product,
   SiteSettings,
-} from "@/sanity/lib/types";
+} from "@/lib/cms/types";
 
 /**
  * `facebook` sengaja tidak ikut: nilainya profil pribadi, bukan Page bisnis.

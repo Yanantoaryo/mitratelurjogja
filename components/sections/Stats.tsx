@@ -1,6 +1,6 @@
 import Container from "@/components/Container";
 import Reveal from "@/components/Reveal";
-import type { SiteSettings } from "@/sanity/lib/types";
+import type { SiteSettings } from "@/lib/cms/types";
 
 /*
   Segmen yang dilayani — deskriptif, bukan metrik. Aman ditayangkan karena

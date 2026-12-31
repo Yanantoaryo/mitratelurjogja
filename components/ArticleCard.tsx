@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { urlFor } from "@/sanity/lib/image";
-import type { ArticleSummary } from "@/sanity/lib/types";
+import type { ArticleSummary } from "@/lib/cms/types";
 import { formatDate } from "@/lib/format";
 
 export default function ArticleCard({ article }: { article: ArticleSummary }) {
@@ -11,9 +10,9 @@ export default function ArticleCard({ article }: { article: ArticleSummary }) {
   return (
     <article className="card card-hover flex w-full flex-col overflow-hidden">
       <Link href={`/blog/${slug}`} className="relative block aspect-[16/9] bg-cream-2">
-        {coverImage ? (
+        {coverImage?.url ? (
           <Image
-            src={urlFor(coverImage).width(800).height(450).fit("crop").url()}
+            src={coverImage.url}
             alt={coverAlt ?? title}
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

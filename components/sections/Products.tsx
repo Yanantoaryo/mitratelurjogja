@@ -2,7 +2,7 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
-import type { Product } from "@/sanity/lib/types";
+import type { Product } from "@/lib/cms/types";
 
 /**
  * Diptych: pernyataan + jalan keluar ke katalog di kiri, kartu produk
@@ -34,12 +34,12 @@ export default function Products({ items }: { items: Product[] }) {
               delay={120}
               className="rounded-card border border-dashed border-ink/20 px-6 py-12 text-center text-sm text-ink-muted"
             >
-              Produk belum tersedia. Tambahkan lewat Studio.
+              Produk belum tersedia. Tambahkan lewat panel Admin.
             </Reveal>
           ) : (
             <Reveal as="ul" delay={120} className="grid gap-6">
               {items.map((product) => (
-                <li key={product._id} className="flex">
+                <li key={product.id} className="flex">
                   <ProductCard product={product} />
                 </li>
               ))}

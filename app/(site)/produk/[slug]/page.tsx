@@ -8,16 +8,13 @@ import JsonLd from "@/components/JsonLd";
 import { formatPrice } from "@/lib/format";
 import { breadcrumbSchema, productSchema } from "@/lib/jsonld";
 import { SITE_URL, waLink } from "@/lib/site";
-import { sanityFetch } from "@/sanity/lib/fetch";
-import { productBySlugQuery, productSlugsQuery } from "@/sanity/lib/queries";
-import { urlFor } from "@/sanity/lib/image";
-import type { Product } from "@/sanity/lib/types";
+import { getProductBySlug, getProductSlugs } from "@/lib/cms/queries";
 
 // Next 15: `params` adalah Promise.
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
-  const slugs = await sanityFetch<string[]>(productSlugsQuery);
+  const slugs = await getProductSlugs();
   return slugs.map((slug) => ({ slug }));
 }
 
@@ -27,9 +24,7 @@ export async function generateMetadata({
   params: Params;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await sanityFetch<Product | null>(productBySlugQuery, {
-    slug,
-  });
+  const product = await getProductBySlug(slug);
 
   if (!product) return { title: "Produk tidak ditemukan" };
 
@@ -45,8 +40,8 @@ export async function generateMetadata({
       title: `${product.name} | Mitra Telur Jogja`,
       description,
       url,
-      ...(product.image && {
-        images: [urlFor(product.image).width(1200).height(630).fit("crop").url()],
+      ...(product.image?.url && {
+        images: [product.image.url],
       }),
     },
   };
@@ -64,9 +59,7 @@ export default async function ProductDetailPage({
   params: Params;
 }) {
   const { slug } = await params;
-  const product = await sanityFetch<Product | null>(productBySlugQuery, {
-    slug,
-  });
+  const product = await getProductBySlug(slug);
 
   if (!product) notFound();
 
@@ -93,9 +86,9 @@ export default async function ProductDetailPage({
 
         <div className="mt-8 grid items-start gap-10 md:grid-cols-2 lg:gap-14">
           <div className="relative aspect-[4/3] overflow-hidden rounded-card border border-ink/10 bg-cream-2">
-            {image ? (
+            {image?.url ? (
               <Image
-                src={urlFor(image).width(1000).height(750).fit("crop").url()}
+                src={image.url}
                 alt={name}
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"

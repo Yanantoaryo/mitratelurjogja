@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
+import { getSitemapEntries } from "@/lib/cms/queries";
 import { SITE_URL } from "@/lib/site";
-import { sanityFetch } from "@/sanity/lib/fetch";
-import { sitemapEntriesQuery } from "@/sanity/lib/queries";
 
 /**
  * Sitemap dibangun saat request, bukan saat build. Auto-artikel menulis
@@ -10,11 +9,6 @@ import { sitemapEntriesQuery } from "@/sanity/lib/queries";
  * memuat isi dataset pada saat deploy terakhir.
  */
 export const revalidate = 3600;
-
-interface SitemapEntries {
-  articles: { slug: string; _updatedAt: string }[];
-  products: { slug: string; _updatedAt: string }[];
-}
 
 const STATIC_ROUTES: {
   path: string;
@@ -30,11 +24,7 @@ const STATIC_ROUTES: {
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { articles, products } = await sanityFetch<SitemapEntries>(
-    sitemapEntriesQuery,
-    {},
-    revalidate
-  );
+  const { articles, products } = await getSitemapEntries(revalidate);
 
   const now = new Date();
 
@@ -47,13 +37,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...products.map((p) => ({
       url: `${SITE_URL}/produk/${p.slug}`,
-      lastModified: new Date(p._updatedAt),
+      lastModified: new Date(p.updatedAt),
       changeFrequency: "daily" as const,
       priority: 0.8,
     })),
     ...articles.map((a) => ({
       url: `${SITE_URL}/blog/${a.slug}`,
-      lastModified: new Date(a._updatedAt),
+      lastModified: new Date(a.updatedAt),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),

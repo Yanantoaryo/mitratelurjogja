@@ -2,8 +2,7 @@ import Image from "next/image";
 import { Star } from "lucide-react";
 import Container from "@/components/Container";
 import Reveal from "@/components/Reveal";
-import { urlFor } from "@/sanity/lib/image";
-import type { Testimonial } from "@/sanity/lib/types";
+import type { Testimonial } from "@/lib/cms/types";
 
 function Rating({ value }: { value: number }) {
   return (
@@ -48,7 +47,7 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
           {items.map((item, i) => (
             <Reveal
               as="figure"
-              key={item._id}
+              key={item.id}
               delay={(i % 3) * 100}
               className="card flex flex-col p-6"
             >
@@ -57,9 +56,9 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
                 “{item.quote}”
               </blockquote>
               <figcaption className="mt-6 flex items-center gap-3">
-                {item.photo ? (
+                {item.photo?.url ? (
                   <Image
-                    src={urlFor(item.photo).width(96).height(96).fit("crop").url()}
+                    src={item.photo.url}
                     alt={item.name}
                     width={44}
                     height={44}

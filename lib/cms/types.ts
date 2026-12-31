@@ -1,13 +1,18 @@
-import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
-
 export type Availability = "InStock" | "OutOfStock" | "PreOrder";
 
+export interface MediaAsset {
+  url: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+}
+
 export interface Product {
-  _id: string;
+  id: string;
   name: string;
   slug: string;
   description?: string;
-  image?: SanityImageSource;
+  image?: MediaAsset;
   /** Kosong bila owner belum publikasi harga — halaman menampilkan CTA "Tanya Harga". */
   price?: number;
   unit?: string;
@@ -15,7 +20,7 @@ export interface Product {
 }
 
 export interface Advantage {
-  _id: string;
+  id: string;
   title: string;
   description?: string;
   /** Nama ikon lucide dalam kebab-case, mis. "truck". */
@@ -23,64 +28,87 @@ export interface Advantage {
 }
 
 export interface Testimonial {
-  _id: string;
+  id: string;
   name: string;
   role?: string;
   quote: string;
-  photo?: SanityImageSource;
+  photo?: MediaAsset;
   rating?: number;
 }
 
 export interface Faq {
-  _id: string;
+  id: string;
   question: string;
   answer: string;
 }
 
 export interface ArticleCategory {
-  _id: string;
+  id: string;
   title: string;
   slug: string;
   description?: string;
 }
 
 export interface ArticleSummary {
-  _id: string;
+  id: string;
   title: string;
   slug: string;
   excerpt?: string;
-  coverImage?: SanityImageSource;
+  coverImage?: MediaAsset;
   coverAlt?: string;
   author?: string;
   publishedAt: string;
   category?: { title: string; slug: string };
 }
 
+/** Node inline Strapi Blocks. */
+export interface StrapiInlineNode {
+  type: "text" | "link";
+  text?: string;
+  url?: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  strikethrough?: boolean;
+  code?: boolean;
+  children?: StrapiInlineNode[];
+}
+
+/** Node list item Strapi Blocks. */
+export interface StrapiListItemNode {
+  type: "list-item";
+  children: StrapiInlineNode[];
+}
+
+/** Node blok tingkat atas Strapi v5 Rich Text (Blocks). */
+export interface StrapiBlock {
+  type: "paragraph" | "heading" | "list" | "quote" | "image" | "code";
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  format?: "ordered" | "unordered";
+  image?: {
+    url?: string;
+    alternativeText?: string | null;
+    caption?: string | null;
+    width?: number | null;
+    height?: number | null;
+  };
+  children?: (StrapiInlineNode | StrapiListItemNode)[];
+}
+
 export interface Article extends ArticleSummary {
-  /** Blok Portable Text; bentuknya ditentukan schema `body`. */
-  body?: PortableTextBlock[];
+  /** Mendukung Strapi Blocks JSON maupun teks Markdown/polos. */
+  body?: StrapiBlock[] | string;
   tags?: string[];
   source?: "manual" | "claude-ai";
 }
 
-/**
- * Bentuk minimum yang dituntut @portabletext/react (`TypedObject`): `_type`
- * wajib, sisanya bebas karena `body` boleh berisi block maupun image.
- */
-export interface PortableTextBlock {
-  _type: string;
-  _key?: string;
-  [key: string]: unknown;
-}
-
 export interface GalleryImage {
-  _id: string;
+  id: string;
   title: string;
   alt?: string;
   category?: string;
   takenAt?: string;
   url: string;
-  lqip?: string;
   width: number;
   height: number;
 }

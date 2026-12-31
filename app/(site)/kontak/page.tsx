@@ -7,9 +7,7 @@ import JsonLd from "@/components/JsonLd";
 import { formatDays } from "@/lib/hours";
 import { localBusinessSchema } from "@/lib/jsonld";
 import { ADDRESS, BUSINESS_NAME, SITE_URL } from "@/lib/site";
-import { sanityFetch } from "@/sanity/lib/fetch";
-import { siteSettingsQuery } from "@/sanity/lib/queries";
-import type { SiteSettings } from "@/sanity/lib/types";
+import { getSiteSettings } from "@/lib/cms/queries";
 
 const TITLE = "Kontak";
 const DESCRIPTION =
@@ -38,7 +36,7 @@ function prettyPhone(raw: string) {
 }
 
 export default async function KontakPage() {
-  const settings = await sanityFetch<SiteSettings | null>(siteSettingsQuery);
+  const settings = await getSiteSettings();
 
   const phones = settings?.phones?.length
     ? settings.phones

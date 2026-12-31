@@ -11,26 +11,17 @@ import ShareButtons from "@/components/ShareButtons";
 import { formatDate } from "@/lib/format";
 import { blogPostingSchema, breadcrumbSchema } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/site";
-import { sanityFetch } from "@/sanity/lib/fetch";
-import { urlFor } from "@/sanity/lib/image";
 import {
-  articleBySlugQuery,
-  articleSlugsQuery,
-  relatedArticlesQuery,
-} from "@/sanity/lib/queries";
-import type { Article, ArticleSummary } from "@/sanity/lib/types";
+  getArticleBySlug,
+  getArticleSlugs,
+  getRelatedArticles,
+} from "@/lib/cms/queries";
 
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
-  const slugs = await sanityFetch<string[]>(articleSlugsQuery);
+  const slugs = await getArticleSlugs();
   return slugs.map((slug) => ({ slug }));
-}
-
-function coverUrl(article: Article, w: number, h: number) {
-  return article.coverImage
-    ? urlFor(article.coverImage).width(w).height(h).fit("crop").url()
-    : undefined;
 }
 
 export async function generateMetadata({
@@ -39,13 +30,11 @@ export async function generateMetadata({
   params: Params;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = await sanityFetch<Article | null>(articleBySlugQuery, {
-    slug,
-  });
+  const article = await getArticleBySlug(slug);
   if (!article) return { title: "Artikel tidak ditemukan" };
 
   const url = `${SITE_URL}/blog/${article.slug}`;
-  const og = coverUrl(article, 1200, 630);
+  const og = article.coverImage?.url;
 
   return {
     title: article.title,
@@ -64,25 +53,20 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: { params: Params }) {
   const { slug } = await params;
-  const article = await sanityFetch<Article | null>(articleBySlugQuery, {
-    slug,
-  });
+  const article = await getArticleBySlug(slug);
   if (!article) notFound();
 
   const related = article.category
-    ? await sanityFetch<ArticleSummary[]>(relatedArticlesQuery, {
-        slug: article.slug,
-        category: article.category.slug,
-      })
+    ? await getRelatedArticles(article.slug, article.category.slug)
     : [];
 
   const url = `${SITE_URL}/blog/${article.slug}`;
-  const hero = coverUrl(article, 1400, 700);
+  const hero = article.coverImage?.url;
 
   return (
     <article className="section">
       <JsonLd
-        data={blogPostingSchema(article, { coverUrl: coverUrl(article, 1200, 630) })}
+        data={blogPostingSchema(article, { coverUrl: article.coverImage?.url })}
       />
       {/*
         Kategori tidak dijadikan langkah breadcrumb: /blog?kategori=... adalah
@@ -172,7 +156,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
           <h2 className="section-title text-2xl">Artikel Terkait</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((a) => (
-              <ArticleCard key={a._id} article={a} />
+              <ArticleCard key={a.id} article={a} />
             ))}
           </div>
         </Container>

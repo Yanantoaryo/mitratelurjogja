@@ -5,9 +5,7 @@ import ArticleCard from "@/components/ArticleCard";
 import Container from "@/components/Container";
 import Reveal from "@/components/Reveal";
 import { SITE_URL } from "@/lib/site";
-import { sanityFetch } from "@/sanity/lib/fetch";
-import { articleCategoriesQuery, articlesQuery } from "@/sanity/lib/queries";
-import type { ArticleCategory, ArticleSummary } from "@/sanity/lib/types";
+import { getArticleCategories, getArticles } from "@/lib/cms/queries";
 
 const TITLE = "Blog";
 const DESCRIPTION =
@@ -39,13 +37,8 @@ export default async function BlogPage({
   const term = q?.trim() || null;
 
   const [articles, categories] = await Promise.all([
-    sanityFetch<ArticleSummary[]>(articlesQuery, {
-      category,
-      // GROQ `match` bekerja per token; sufiks bintang membuatnya cocok
-      // sebagai awalan kata, sehingga "supp" menemukan "supplier".
-      q: term ? `${term}*` : null,
-    }),
-    sanityFetch<ArticleCategory[]>(articleCategoriesQuery),
+    getArticles({ category, q: term }),
+    getArticleCategories(),
   ]);
 
   const hasFilter = Boolean(category || term);
@@ -98,7 +91,7 @@ export default async function BlogPage({
             if (term) params.set("q", term);
             return (
               <Link
-                key={c._id}
+                key={c.id}
                 href={`/blog?${params.toString()}`}
                 className={chipClass(category === c.slug)}
               >
@@ -128,12 +121,12 @@ export default async function BlogPage({
           <p className="mt-10 rounded-brand border border-dashed border-ink/20 px-6 py-10 text-center text-sm text-ink-muted">
             {hasFilter
               ? "Tidak ada artikel yang cocok. Coba kata kunci lain."
-              : "Belum ada artikel. Tambahkan lewat Studio."}
+              : "Belum ada artikel. Tambahkan lewat panel Admin."}
           </p>
         ) : (
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {articles.map((a, i) => (
-              <Reveal key={a._id} delay={(i % 3) * 90} className="flex">
+              <Reveal key={a.id} delay={(i % 3) * 90} className="flex">
                 <ArticleCard article={a} />
               </Reveal>
             ))}
