@@ -26,15 +26,20 @@ RUN npx --yes create-strapi@5.68.0 /app \
 # Pastikan driver PostgreSQL (`pg`) terpasang karena `--skip-db` melewatinya
 RUN npm install pg --no-audit --no-fund
 
-# Konfigurasi server (reverse proxy /admin) & PostgreSQL via env
+# Konfigurasi server (reverse proxy /admin), PostgreSQL via env, & kompresi/cache
 COPY deploy/strapi/config/server.js /app/config/server.js
 COPY deploy/strapi/config/database.js /app/config/database.js
+COPY deploy/strapi/config/middlewares.js /app/config/middlewares.js
 
 # Generate 9 Content-Type otomatis
 COPY deploy/bootstrap-strapi-schemas.mjs /tmp/bootstrap-strapi-schemas.mjs
 RUN node /tmp/bootstrap-strapi-schemas.mjs /app && rm /tmp/bootstrap-strapi-schemas.mjs
 
-ENV NODE_ENV=production
+# Nonaktifkan telemetry agar tidak mengirim request latar belakang
+RUN npx strapi telemetry:disable || true
+
+ENV NODE_ENV=production \
+    STRAPI_TELEMETRY_DISABLED=true
 
 RUN NODE_OPTIONS="--max-old-space-size=2048" npm run build
 

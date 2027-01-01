@@ -5,6 +5,9 @@ http:
         scheme: https
         permanent: true
 
+    mtj-compress:
+      compress: {}
+
   routers:
     # HTTP -> HTTPS redirect
     mtj-http:
@@ -22,6 +25,8 @@ http:
         - websecure
       tls:
         certResolver: letsencrypt
+      middlewares:
+        - mtj-compress
       priority: 100
       service: mtj-web-svc
 
@@ -32,6 +37,8 @@ http:
         - websecure
       tls:
         certResolver: letsencrypt
+      middlewares:
+        - mtj-compress
       priority: 50
       service: mtj-strapi-svc
 
@@ -42,6 +49,8 @@ http:
         - websecure
       tls:
         certResolver: letsencrypt
+      middlewares:
+        - mtj-compress
       priority: 10
       service: mtj-web-svc
 
